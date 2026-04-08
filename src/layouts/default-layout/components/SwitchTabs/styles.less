@@ -1,0 +1,258 @@
+@import '../../../../assets/styles/variables';
+@import '../../../../assets/styles/mixins';
+@import '~choerodon-ui/lib/style/themes/default.less';
+@import './SystemNotice.less';
+
+// :global(.default-menu-tabs-context-menu-item-icon) {
+//   // vertical-align: baseline;
+//   vertical-align: text-bottom;
+//   margin-right: 0.08rem;
+// }
+
+// :global(.default-menu-tabs-context-menu-item-text) {
+//   line-height: 16px;
+// }
+
+:global {
+  .default-menu-tabs-context-menu {
+    .c7n-popover-inner-content {
+      padding: 0 !important;
+    }
+
+    &-wrapper {
+      // margin-top: 6px;
+      width: 100%;
+    }
+
+    &-item {
+      width: 120px;
+      // 22 + 8 + 8 = 38
+      height: 38px;
+      cursor: pointer;
+      // 14 + 8 = 22
+      .hzero-font-size(14px);
+      line-height: 22px;
+      // padding-top: px;
+      // padding-bottom: 16px;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      &-icon.default-menu-tabs-context-menu-item-icon {
+        margin-left: 12px;
+        height: 22px;
+      }
+
+      &-text {
+        margin-left: 8px;
+        vertical-align: top;
+      }
+
+      &:first-child {
+        // 补偿 4px
+        margin-top: 4px;
+        // padding-top: 12px;
+      }
+
+      &:last-child {
+        // 补偿 4px
+        margin-bottom: 4px;
+        // padding-bottom: 12px;
+      }
+
+      &.default-menu-tabs-context-menu-item:hover {
+        background-color: @hzero-simple-bgc-color;
+      }
+    }
+  }
+
+  .default-menu-tabs-context-menu-wide-menu {
+    .default-menu-tabs-context-menu-item {
+      width: 140px;
+    }
+  }
+
+  .c7n-tabs-tabpane-active .page-container {
+    // 所有的 modal 层级
+    .c7n-pro-modal-container-embedded .c7n-pro-modal-wrapper {
+      z-index: 109;
+    }
+
+    // 当前层级下 mask 的层级
+    > .c7n-pro-mask:nth-child(1),
+    > .c7n-pro-mask:not(:first-child) {
+      z-index: 111;
+    }
+
+    // mask 层所有相邻的 modal
+    > .c7n-pro-mask:nth-child(1) ~ .c7n-pro-modal-container-embedded .c7n-pro-modal-wrapper,
+    > .c7n-pro-mask:not(:first-child) ~ .c7n-pro-modal-container-embedded .c7n-pro-modal-wrapper {
+      z-index: 113;
+    }
+    // mask 层相邻的第一个 modal
+    > .c7n-pro-mask:nth-child(1) + .c7n-pro-modal-container-embedded .c7n-pro-modal-wrapper,
+    > .c7n-pro-mask:not(:first-child) + .c7n-pro-modal-container-embedded .c7n-pro-modal-wrapper {
+      z-index: 111;
+    }
+    // mask 层相邻所有不是 actived 的 modal
+    > .c7n-pro-mask:nth-child(1) ~ .c7n-pro-modal-container-embedded > :not(.c7n-pro-modal-active),
+    > .c7n-pro-mask:not(:first-child)
+      ~ .c7n-pro-modal-container-embedded
+      > :not(.c7n-pro-modal-active) {
+      z-index: 110;
+    }
+    // mask 层相邻的 actived 的 modal
+    > .c7n-pro-mask:nth-child(1) ~ .c7n-pro-modal-container-embedded > .c7n-pro-modal-active,
+    > .c7n-pro-mask:not(:first-child) ~ .c7n-pro-modal-container-embedded > .c7n-pro-modal-active {
+      z-index: 112;
+    }
+  }
+
+  .c7n-tabs-tabpane {
+    > .page-container {
+      height: 100%;
+
+      .c7n-pro-mask {
+        position: absolute;
+        height: 100% !important;
+      }
+    }
+  }
+
+  // 菜单关闭 icon 鼠标指针样式
+  .c7n-tabs .c7n-tabs-nav .c7n-tabs-tab .icon-close {
+    cursor: pointer;
+  }
+}
+
+i.tabs-icon {
+  font-size: 14px;
+  // &::before {
+  //   display: inline-block;
+  //   vertical-align: super;
+  //   width: 14px;
+  //   height: 14px;
+  //   font-size: 16px;
+  //   line-height: 16px;
+  // }
+}
+i.tabName-icon.tabName-icon {
+  display: inline-block;
+  line-height: 20px !important;
+  &::before {
+    line-height: 1;
+  }
+}
+
+.route-tabs {
+  height: 100%;
+
+  & > :global(.c7n-tabs-bar) {
+    margin: 0;
+
+    & > :global(.c7n-tabs-bar-inner) {
+      & > :global(.c7n-tabs-nav-container) {
+        :global(.c7n-scroll-number-custom-component) {
+          display: none;
+        }
+      }
+    }
+  }
+  :global(.c7n-tabs-tab-active) {
+    .tab-title-expand {
+      max-width: none !important;
+    }
+  }
+
+  & > :global(.c7n-tabs-content) {
+    height: calc(100% - @tabs-card-height);
+
+    & > :global(.c7n-tabs-tabpane) {
+      background-color: #f4f5f7;
+
+      &:global(.c7n-tabs-tabpane-active) {
+        height: 100%;
+      }
+    }
+  }
+
+  &.full-screen {
+    & > :global(.c7n-tabs-content) > :global(.c7n-tabs-tabpane.c7n-tabs-tabpane.c7n-tabs-tabpane) {
+      height: 100vh;
+      margin: 0;
+      position: fixed;
+      padding: 0;
+      width: 100vw;
+      top: 0;
+      left: 0;
+
+      &:global(.c7n-tabs-tabpane-active.c7n-tabs-tabpane-active) {
+        background: rgb(245, 245, 245);
+      }
+
+      z-index: 9;
+    }
+
+    /* stylelint-disable selector-pseudo-class-parentheses-space-inside */
+    &:global(.show-top-notice)
+      > :global(.c7n-tabs-content)
+      > :global(
+        .c7n-tabs-tabpane.c7n-tabs-tabpane.c7n-tabs-tabpane.c7n-tabs-tabpane-active.c7n-tabs-tabpane-active.c7n-tabs-tabpane-active
+      ) {
+      height: calc(100% - 40px);
+      margin-top: 40px;
+    }
+  }
+}
+
+.system-notice-oneOnly {
+  display: flex;
+  align-items: center;
+  margin: 0 10px 0 0;
+  justify-content: space-between;
+
+  .system-notice-link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .system-notice-btn.system-notice-btn.system-notice-btn.system-notice-btn.system-notice-btn.system-notice-btn {
+    min-width: auto;
+  }
+}
+
+.tab-title {
+  span,
+  i {
+    vertical-align: bottom !important;
+    line-height: 18px !important;
+    height: 18px !important;
+  }
+}
+
+.route-tabs-menu {
+  display: inline-flex;
+
+  padding-left: 12px;
+  padding-right: 12px;
+  color: #eee;
+  background-color: #263f6c;
+  border: none;
+
+  border-radius: 4px 4px 0 0;
+  line-height: 22px;
+  height: 32px;
+  margin: 3px 5px 0 0;
+  font-size: 14px;
+  cursor: pointer;
+  > div {
+    display: flex;
+    align-items: center;
+    :global {
+      .icon {
+        margin-right: 0.08rem;
+      }
+    }
+  }
+}

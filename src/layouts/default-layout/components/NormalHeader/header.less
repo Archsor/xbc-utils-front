@@ -1,0 +1,262 @@
+// 样式变量
+.layout-header(@hzeroLayoutPrefix: hzero-left-side-callout-layout,
+  @hzeroLayoutHeaderHeight: 50px, // 布局头部高度
+  @hzeroLayoutHeaderLeftWidth: 220px,
+  @hzeroLayoutMenuLogoSize: 20px,
+  @hzero-layout-nav-bgc-color: #162642,
+  @hzero-layout-menu-title-color: #ccc,
+  @hzero-white-color: #fff,
+  @hzero-select-bgc-color: #ccc,
+  @hzero-content-bgc-color: #f4f5f7, // 内容区域背景色
+  @hzero-layout-header-right-width: 458px, // header-right的宽度
+
+  @hzero-gutter-md: 12px,
+) {
+  // 布局头部样式
+  .@{hzeroLayoutPrefix}-header {
+    height: @hzeroLayoutHeaderHeight;
+    font-size: 14px;
+    background-color: @hzero-layout-nav-bgc-color;
+
+    .@{hzeroLayoutPrefix}-header-container {
+      display: flex;
+      justify-content: space-between;
+      height: @hzeroLayoutHeaderHeight;
+
+      .@{hzeroLayoutPrefix}-header-left {
+        flex-shrink: 0;
+        width: @hzeroLayoutHeaderLeftWidth;
+        min-width: @hzeroLayoutHeaderLeftWidth;
+        max-width: @hzeroLayoutHeaderLeftWidth;
+
+        .@{hzeroLayoutPrefix}-header-logo {
+          display: flex;
+          justify-content: left;
+          padding-left: 11px;
+
+          &.@{hzeroLayoutPrefix}-header-logo-collapsed {
+            padding: 0 4px;
+            align-items: center;
+            max-width: 42px;
+            min-width: 42px;
+            justify-content: center;
+            img {
+              width: 20px;
+              height: 20px;
+            }
+          }
+          &.@{hzeroLayoutPrefix}-header-logo-notitle {
+            padding: 0;
+            justify-content: center;
+          }
+          > a {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            min-width: auto;
+            max-width: 188px;
+            // Link
+            height: @hzeroLayoutHeaderHeight;
+            overflow: hidden;
+            white-space: nowrap;
+            text-decoration: none;
+            text-overflow: ellipsis;
+            word-break: break-all;
+
+            > div {
+              max-width: 100%;
+            }
+
+            .@{hzeroLayoutPrefix}-header-title {
+              margin: 0 0 0 6px;
+              overflow: hidden;
+              color: @hzero-white-color;
+              font-size: 14px;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              word-break: break-all;
+            }
+          }
+
+          &-icon {
+            &-img {
+              //width: @hzeroLayoutMenuLogoSize;
+              //  height: @hzeroLayoutMenuLogoSize;
+              max-width: calc(@hzeroLayoutHeaderLeftWidth - 8px);
+              max-height: @hzeroLayoutHeaderHeight;
+            }
+          }
+        }
+      }
+
+      .@{hzeroLayoutPrefix}-header-right {
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        margin: 0 8px 0 12px;
+        color: #fff;
+        cursor: pointer;
+
+        .@{hzeroLayoutPrefix}-header-container {
+          position: relative;
+        }
+
+        &-item {
+          margin-right: @hzero-gutter-md;
+
+          &-notice {
+            // 铃铛消息, 由于 铃铛悬浮 不参与计算, 所以 宽度给多点
+            margin-right: @hzero-gutter-xl / 2;
+
+            .c7n-badge {
+              .c7n-badge-count {
+                // margin-top: 2px !important; // 覆盖 style 样式
+                // margin-left: 6px !important;
+                height: 12px;
+                font-size: 12px;
+                line-height: 12px;
+              }
+            }
+          }
+
+          &-avatar {
+            height: calc(@hzeroLayoutHeaderHeight - 8px);
+            line-height: calc(@hzeroLayoutHeaderHeight - 8px);
+            // 放出来的是头像
+            cursor: pointer;
+
+            &-img {
+              width: 30px !important;
+              height: 30px !important;
+              font-size: 14px !important;
+              margin-right: 4px;
+              // border: 1px solid @hzero-white-color;
+              border-radius: 50%;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+            }
+
+            &-name {
+              color: @hzero-white-color;
+              font-size: 14px;
+
+              span {
+                position: relative;
+                top: 2px;
+                display: inline-block;
+                max-width: 112px;
+                overflow: hidden;
+                line-height: 14px;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                word-break: break-all;
+              }
+
+              &-realName {
+                &::before {
+                  font-size: 14px;
+                  line-height: 7px;
+                }
+              }
+            }
+          }
+
+          &-last {
+            // 最后一个 不需要右间距
+            margin-right: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+.layout-header-dropdown(@hzeroLayoutPrefix: hzero-left-side-callout-layout,
+) {
+  .@{hzeroLayoutPrefix}-header-right-item-extra-dropdown {
+    width: 160px;
+    color: #666;
+
+    // 下拉菜单的样式
+    &.c7n-menu.c7n-menu.c7n-menu {
+      padding: 4px 0;
+    }
+
+    > li {
+      font-size: 14px;
+    }
+
+    .c7n-menu-submenu {
+      .c7n-menu-submenu-title {
+        margin: 0 auto;
+      }
+    }
+
+    .c7n-dropdown-menu-item {
+      padding: 0;
+      line-height: 28px;
+    }
+  }
+
+  .@{hzeroLayoutPrefix}-header-right-item-avatar-dropdown {
+    min-width: 160px;
+    color: #666;
+
+    > li {
+      font-size: 14px;
+    }
+
+    .logout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ff4141;
+
+      > .logout-icon {
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        background-image: url('../../../../assets/logout.svg');
+        background-repeat: no-repeat;
+      }
+    }
+  }
+
+  // 重写选择语言下拉框
+  .header-container-language {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.layout-header-collapsed(@hzeroLayoutPrefix: hzero-left-side-callout-layout,
+  @hzeroLayoutMenuCollapsedWidth: 42px) {
+  .@{hzeroLayoutPrefix}-container-collapsed {
+    .@{hzeroLayoutPrefix}-header {
+      .@{hzeroLayoutPrefix}-header-container {
+        .@{hzeroLayoutPrefix}-header-left.@{hzeroLayoutPrefix}-header-left.@{hzeroLayoutPrefix}-header-left {
+          width: @hzeroLayoutMenuCollapsedWidth;
+          min-width: @hzeroLayoutMenuCollapsedWidth;
+          max-width: @hzeroLayoutMenuCollapsedWidth;
+
+          .@{hzeroLayoutPrefix}-header-title {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}
+// 全屏header样式
+.layout-header-full-screen(@hzeroLayoutPrefix: hzero-left-side-callout-layout) {
+  .@{hzeroLayoutPrefix}-container-full-screen {
+    .@{hzeroLayoutPrefix}-header {
+      // height: 0;
+      // display: none;
+      opacity: 0;
+    }
+  }
+}

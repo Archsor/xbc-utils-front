@@ -1,0 +1,31 @@
+
+stages:
+- ci
+
+build:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: ci
+  services:
+  - name: registry.cn-shanghai.aliyuncs.com/c7n/cibase:0.11.4
+    alias: kaniko
+  allow_failure: false
+  script:
+  - export IS_INSTALL_STAGE=true
+  - source ./.cicd/.hzero_devops.sh
+  - set_build_cache
+  - |
+    if [ -f "$TEMP_DIR/dist.tar.gz" ]; then
+      tar -zxf $TEMP_DIR/dist.tar.gz || (rm -rf ./dist)
+    fi
+    UMI_ENV=prod SKIP_NO_CHANGE_MODULE=${SKIP_NO_CHANGE_MODULE:-true} SKIP_BUILD_CMF=true BUILD_DIST_PATH=./dist NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-parent
+    UMI_ENV=prod SKIP_NO_CHANGE_MODULE=${SKIP_NO_CHANGE_MODULE:-true} BUILD_DIST_PATH=./dist NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hb-cmf
+    UMI_ENV=prod SKIP_NO_CHANGE_MODULE=${SKIP_NO_CHANGE_MODULE:-true} BUILD_DIST_PATH=./dist NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --all-packages --only-build-micro
+    node .cicd/refreshMicroConfig.js
+    tar -zcf $TEMP_DIR/dist.tar.gz ./dist
+  - c7n_devops
+  - docker_and_charts_build
+  only:
+    refs:
+    - master
+    - develop
+    - /^.*__allinone.*$/

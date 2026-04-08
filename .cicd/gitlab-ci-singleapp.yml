@@ -1,0 +1,22 @@
+
+stages:
+- 安装依赖
+- 构建-packages
+- 发布
+
+构建-singleapp:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 发布
+  services:
+  - name: registry.cn-shanghai.aliyuncs.com/c7n/cibase:0.11.4
+    alias: kaniko
+  script:
+  - export IS_INSTALL_STAGE=true
+  - source ./.cicd/.hzero_devops.sh
+  - c7n_devops
+  - set_build_cache && build_singleapp
+  - docker_and_charts_build
+  only:
+    refs:
+    - master
+    - /^.*__singleapp.*$/

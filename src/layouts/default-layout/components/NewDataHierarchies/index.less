@@ -1,0 +1,32 @@
+.data-hierarchies {
+  margin-top: 10px;
+
+  .data-hierarchies-td {
+    margin-bottom: 0;
+  }
+}
+
+.title {
+  font-size: 14px;
+  // padding: 0 16px;
+  overflow: hidden;
+  max-width: 140px;
+  text-overflow: ellipsis;
+  height: 30px;
+}
+
+.user-data-hierarchies {
+  width: calc(100% - 32px);
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 16px;
+  color: inherit !important;
+  &-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    white-space: nowrap;
+  }
+}

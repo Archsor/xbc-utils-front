@@ -1,0 +1,99 @@
+@import '~choerodon-ui/lib/style/themes/default.less';
+
+.popover {
+  width: 450px;
+
+  :global {
+    .c7n-popover-inner-content {
+      padding: 0;
+    }
+
+    .c7n-popover-arrow {
+      background-color: #fafafa;
+    }
+  }
+}
+
+.noticeButton {
+  cursor: pointer;
+  margin-right: 12px;
+  display: inline-block;
+  transition: all 0.3s;
+
+  // padding-left: 10px;
+  &.hasCount {
+    padding-right: 15px;
+  }
+
+  :global {
+    .c7n-badge.c7n-badge:not(.c7n-badge-status) {
+      margin-right: 0;
+    }
+
+    .c7n-badge-count {
+      height: 16px;
+      line-height: 16px;
+      padding: 0 6px;
+    }
+  }
+}
+
+.notification-icon {
+  width: 20px;
+  height: 20px;
+  display: inline;
+  // background-image: url('../../../../../assets/news.svg');
+  // background-repeat: no-repeat;
+
+  // &:hover,
+  // &-active {
+  //   background-image: url('../../../../../assets/message-pressed.svg');
+  // }
+}
+
+.icon-btns {
+  .icon-button {
+    box-shadow: none;
+    border-radius: 50% !important;
+    margin-right: 2px;
+  }
+}
+
+.tabs {
+  :global {
+    .c7n-tabs-nav-scroll {
+      text-align: center;
+    }
+
+    .c7n-tabs-bar {
+      margin-bottom: 4px;
+    }
+
+    .c7n-list-split .c7n-list-item {
+      border-bottom: 1px solid #fff;
+    }
+  }
+}
+
+.layout-tabs {
+  :global {
+    // .c7n-list-split .c7n-list-item {
+    //   border-bottom: 1px solid #fff;
+    // }
+    .c7n-badge.c7n-badge:not(.c7n-badge-status) {
+      margin-right: 0;
+    }
+
+    .c7n-tabs-bar > .c7n-tabs-bar-inner > .c7n-tabs-nav-container {
+      margin: 0 16px;
+    }
+  }
+  .badge {
+    color: inherit;
+    > sup {
+      height: 18px;
+      line-height: 18px;
+      min-width: 18px;
+    }
+  }
+}

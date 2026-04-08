@@ -1,0 +1,31 @@
+@import '../DefaultLanguageSelect/index.less';
+.tenant {
+  max-width: 100%;
+  position: relative;
+
+  .tenant-select-wrapper {
+    visibility: hidden;
+    z-index: 100;
+    position: absolute;
+    width: 100%;
+    opacity: 0.4;
+    height: 100%;
+  }
+}
+
+.tenant:hover .tenant-select-wrapper {
+  visibility: visible;
+  background: #f0f4ff;
+}
+
+.select {
+  &:global(.c7n-pro-select-wrapper):global(.c7n-pro-select-wrapper) {
+    .modify-header-select(120px);
+  }
+}
+
+:global {
+  .ant-select-dropdown {
+    min-width: 100px;
+  }
+}

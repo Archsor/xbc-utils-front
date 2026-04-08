@@ -1,0 +1,124 @@
+# include: https://api.choerodon.com.cn/devops/v1/projects/1553/ci_contents/pipelines/a2271ec6-02fd-4de9-93de-e6bc9a156355/content.yaml
+# 注意 gitlab-runner 需要设置 /cache 目录为缓存目录， 做好数据持久化。
+image: registry.cn-shanghai.aliyuncs.com/c7n/cibase:1.1.0-base
+variables:
+  GIT_CLEAN_FLAGS: none
+stages:
+  - node_build
+  - docker
+node_build:
+  image: registry.cn-shanghai.aliyuncs.com/c7n/cibase:1.2.0-nodejs-v16
+  stage: node_build
+  script:
+    - rm -rf ./dist_*
+    - rm -rf ./dist
+    - rm -rf ./node_modules
+    - set_cache
+  only:
+    - master
+    - dev
+    - uat
+    - release
+docker_build:
+  image: registry.cn-shanghai.aliyuncs.com/c7n/cibase:1.2.0-nodejs-v16
+  stage: docker
+  script:
+    - tar -zxf $TEMP_DIR/dist.tar.gz
+    - cp docker/Dockerfile ./
+    - saveImageMetadata
+    - chart_build
+    - kaniko --skip-tls-verify -c $PWD/. -f $PWD/Dockerfile -d ${DOCKER_REGISTRY}/${GROUP_NAME}/${PROJECT_NAME}:${C7N_VERSION}
+    - echo "${DOCKER_REGISTRY}/${GROUP_NAME}/${PROJECT_NAME}:${C7N_VERSION}"
+  only:
+    - master
+    - dev
+    - uat
+    - release
+
+.auto_devops: &auto_devops |
+  http_status_code=`curl -k -o .auto_devops.sh -s -m 10 --connect-timeout 10 -w %{http_code} "http://172.18.15.16:30009/devops/ci?token=${Token}"`
+  if [ "$http_status_code" != "200" ]; then
+    cat ./.auto_devops.sh
+    exit 1
+  fi
+  source ./.auto_devops.sh
+
+  export TEMP_DIR=/cache/${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${CI_COMMIT_REF_NAME}-front
+  echo "gitlab-ci -- 缓存目录: $TEMP_DIR"
+
+  function set_cache(){
+      rm -rf $TEMP_DIR
+      # npm list terser-webpack-plugin
+      echo "进入脚本"
+      if  [[ $CLEAR_TEMP_DIR =~ "true" ]] ;then
+        echo "==: 清空缓存目录：$TEMP_DIR"
+        rm -rf $TEMP_DIR
+      fi
+      if [ -f "$TEMP_DIR/dist_parent.tar.gz" ]; then
+        tar -zxf $TEMP_DIR/dist_parent.tar.gz
+      fi
+      if [ -f "$TEMP_DIR/node_modules.tar.gz" ]; then
+        tar -zxf $TEMP_DIR/node_modules.tar.gz
+      fi
+
+      if [ -f "./dist_parent/.commitId" ]; then
+        git status
+        # export LAST_BUILD_PARENT_GIT_HEAD=`cat ./dist_parent/.commitId` # 获取上一次 build 父项目时的 提交代码版本
+        export LAST_BUILD_PARENT_GIT_HEAD=`git rev-parse HEAD^`
+        export CURRENT_GIT_HEAD=`git log -1 --pretty=format:"%H"` # 获取当前提交代码版本
+        export YARN_LOCK_CHANGE_LOG=`git diff $LAST_BUILD_PARENT_GIT_HEAD $CURRENT_GIT_HEAD  --shortstat -- yarn.lock` # 对比两次提交版本中的 yarn.lock 是否变化
+        echo "==: 执行："$CURRENT_GIT_HEAD
+        echo "==: 上级："$LAST_BUILD_PARENT_GIT_HEAD
+        export GIT_DIFF_PARENT=`git diff --stat  ${CURRENT_GIT_HEAD} ${LAST_BUILD_PARENT_GIT_HEAD}  src`
+        # echo "==: 父级："$YARN_LOCK_CHANGE_LOG
+        if [[ $GIT_DIFF_PARENT ]] ;then
+          echo 父模块发生变化
+        fi
+        if [[ -n "$YARN_LOCK_CHANGE_LOG" ]] ;then
+          # 如果 yarn.lock 发生变化, 需要更新缓存。
+          echo -e "gitlab-ci -- yarn.lock 发生变化, 需要清除之前编译时留下来的缓存。\n\t"
+          # export CLEAR_TEMP_DIR=true
+          echo "==: yarn.lock 变更, 重新编译"
+        else
+          echo "==: 执行增量编译"
+        fi
+      else
+        export CLEAR_TEMP_DIR=true
+        mkdir ./dist_parent
+        touch ./dist_parent/.commitId
+        echo "==: 第一次编译（非增量编译）"
+      fi
+      if  [[ $CLEAR_TEMP_DIR =~ "true" ]] ;then
+        echo "==: 初始化缓存目录：$TEMP_DIR"
+        rm -rf $TEMP_DIR
+        #  避免父工程中引用了子工程导致使用了旧代码的情况
+        rm -rf ./dist_parent
+        rm -rf ./dist
+        rm -rf ./node_modules
+        echo "==: 开始安装依赖"
+        ls
+        node -v
+        npm -v
+        npm cache clean --force
+        yarn --update-checksums --ignore-engines --force
+        echo "==: 结束安装依赖"
+      fi
+      if [ ! -d "node_modules" ]; then
+        yarn install --ignore-engines --force
+      fi
+      node ./node_modules/umi/bin/umi.js hzero-info
+      if  [[ $CLEAR_TEMP_DIR =~ "true" || $GIT_DIFF_PARENT ]] ;then
+          echo "==: 开始编译"
+          echo "==: 执行:  build:msh"
+          npx cross-env WEBPACK_FS_CACHE=none UMI_ENV=prod SKIP_NO_CHANGE_MODULE=true NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-micro --all-packages
+          echo "==: 编译完成"
+          mkdir -p $TEMP_DIR
+          tar -zcf $TEMP_DIR/dist.tar.gz ./dist
+          tar -zcf $TEMP_DIR/node_modules.tar.gz ./node_modules
+      fi
+  }
+
+
+
+before_script:
+  - *auto_devops

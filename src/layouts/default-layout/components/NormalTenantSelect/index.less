@@ -1,0 +1,111 @@
+@import '../../../../../assets/styles/variables.less';
+.tenant {
+  max-width: 100%;
+  position: relative;
+  .tenant-select-wrapper {
+    visibility: hidden;
+    z-index: 100;
+    position: absolute;
+    width: 100%;
+    opacity: 0.4;
+    height: 100%;
+  }
+}
+
+.tenant:hover .tenant-select-wrapper {
+  visibility: visible;
+  background: #f0f4ff;
+}
+
+:global {
+  .c7n-select-dropdown {
+    min-width: 100px;
+  }
+}
+
+.default-tenant-select-dropdown {
+  // 可选择租户 最多展示 20个
+  max-height: 350px;
+  overflow-y: auto;
+  display: flex;
+  width: 280px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  &-item {
+    width: 136px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    color: #465476;
+    cursor: pointer;
+    padding: 0 8px;
+    margin: 0 3px 3px 0;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    &:hover {
+      background: rgba(56, 107, 215, 0.1);
+      border-radius: 2px;
+      color: #0840f8;
+    }
+
+    &-title {
+      overflow: hidden;
+      max-width: 100px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 28px;
+    }
+  }
+
+  &-item-active {
+    background: rgba(56, 107, 215, 0.1);
+    border-radius: 2px;
+    color: #0840f8;
+  }
+}
+
+.default-tenant-select-container {
+  display: flex;
+  height: 30px;
+  cursor: pointer;
+  // margin-top: -5px;
+  // padding-top: 5px;
+
+  .default-tenant-select-title {
+    // padding: 0 16px;
+    padding-right: 3px;
+    overflow: hidden;
+    max-width: 140px;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    line-height: 30px;
+  }
+
+  .default-tenant-select-icon {
+    line-height: 30px;
+  }
+}
+
+// 添加css变量样式
+.import-NormalTenantSelect-variables() when (@c7n-root-entry-name = variables) {
+  .default-tenant-select-dropdown {
+    &-item {
+      &:hover {
+        background: @primary-1;
+        color: @primary-6;
+      }
+    }
+    &-item-active {
+      background: @primary-1;
+      color: @primary-6;
+    }
+  }
+}
+.import-NormalTenantSelect-variables();
+.default-tenant-select-dropdown-empty {
+  color: rgba(0, 0, 0, 0.45);
+  text-align: center;
+  padding: 12px 0;
+}

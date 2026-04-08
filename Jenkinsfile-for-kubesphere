@@ -1,0 +1,280 @@
+pipeline {
+
+  agent {
+   kubernetes {
+        defaultContainer 'yarn'
+        yaml '''
+kind: Pod
+metadata:
+  annotations: {}
+  labels:
+    jenkins/label: "yarn"
+spec:
+  containers:
+  - name: yarn
+    image: registry.cn-shanghai.aliyuncs.com/c7n/cibase:1.0.0-nodejs-v14.19.0
+    imagePullPolicy: "IfNotPresent"
+    securityContext:
+      privileged: true
+    command:
+    - sleep
+    args:
+    - 99d
+    volumeMounts:
+    - mountPath: "/root/.sonar/cache"
+      name: "volume-1"
+      readOnly: false
+    - mountPath: "/var/run/docker.sock"
+      name: "volume-0"
+      readOnly: false
+    - mountPath: "/home/jenkins/agent"
+      name: "workspace-volume"
+      readOnly: false
+    - mountPath: "/cache"
+      name: "workspace-cache"
+      readOnly: false
+    workingDir: "/home/jenkins/agent"
+  volumes:
+  - hostPath:
+      path: "/var/run/docker.sock"
+    name: "volume-0"
+  - hostPath:
+      path: "/var/data/jenkins_sonar_cache"
+    name: "volume-1"
+  - emptyDir:
+      medium: ""
+    name: "workspace-volume"
+  - hostPath:
+      path: "/data/cache"
+    name: workspace-cache
+'''
+   }
+  }
+  // agent none
+
+  // tools {
+  //   nodejs "nodejs"
+  // }
+
+  stages {
+//     stage('检出') {
+//       steps {
+//         // dir(env.C_WORK_DIR) {
+//         //   checkout([
+//         //     $class: 'GitSCM',
+//         //     branches: [[name: env.GIT_BUILD_REF]],
+//         //     userRemoteConfigs: [[
+//         //       url: env.GIT_REPO_URL,
+//         //       credentialsId: env.CREDENTIALS_ID
+//         //   ]]])
+//         // }
+//       }
+//     }
+
+      stage('安装依赖') {
+        steps {
+
+        //  container('yarn') {
+          withEnv(["C_TEMP_DIR=${env.C_TEMP_DIR}"]) {
+
+            sh '''
+# cd $C_WORK_DIR
+
+export TEMP_DIR=$C_TEMP_DIR
+
+LOCK_FILE=yarn.lock
+PKG_Management=yarn
+
+
+if [ ! -d "$TEMP_DIR" ] ;then
+mkdir -p $TEMP_DIR
+fi
+
+export REQUIRE_RE_NPM_INSTALL=false
+export YARN_LOCK_CHANGE_LOG=""
+if [ -f "$TEMP_DIR/.last_build_parent_git_head" ]; then
+export LAST_BUILD_PARENT_GIT_HEAD=`cat $TEMP_DIR/.last_build_parent_git_head` # 获取上一次 build 父项目时的 提交代码版本
+export CURRENT_GIT_HEAD=`git log -1 --pretty=format:"%H"` # 获取当前提交代码版本
+export YARN_LOCK_CHANGE_LOG=`git diff $LAST_BUILD_PARENT_GIT_HEAD $CURRENT_GIT_HEAD  --shortstat -- $LOCK_FILE` # 对比两次提交版本中的 $LOCK_FILE 是否变化
+if [[ -n "$YARN_LOCK_CHANGE_LOG" ]] ;then # 如果 $LOCK_FILE 发生变化, 需要更新缓存。
+echo -e "gitlab-ci -- $LOCK_FILE 发生变化, 需要清除之前编译时留下来的缓存。\\n\\t $YARN_LOCK_CHANGE_LOG"
+export REQUIRE_RE_NPM_INSTALL=true
+fi
+else
+export REQUIRE_RE_NPM_INSTALL=true
+fi
+
+if [ -f "$TEMP_DIR/node_modules.tar.gz" ] && [ "x$CLEAR_TEMP_DIR" = "x" ]; then
+  tar -zxf $TEMP_DIR/node_modules.tar.gz || (rm -rf node_modules)
+fi
+
+if [ x$REQUIRE_RE_NPM_INSTALL = "xtrue" ] || [ ! -d "node_modules" ] ; then
+
+rm -rf node_modules
+$PKG_Management install
+echo `git log -1 --pretty=format:"%H"` > $TEMP_DIR/.last_build_parent_git_head  # 保存当前 build 父项目时的 提交代码版本
+tar -zcf $TEMP_DIR/node_modules.tar.gz ./node_modules
+
+fi
+
+IS_UPDATE_TRANSPILE_CACHE=`UMI_ENV=dev NODE_ENV=production SKIP_NO_CHANGE_MODULE=true node ./node_modules/umi/bin/umi.js hzero-transpile --common | grep "update transpile cache"` || echo
+
+if [ ! -z "$IS_UPDATE_TRANSPILE_CACHE" ] ; then
+  export IS_UPDATE_TRANSPILE_CACHE=false;
+else
+  export IS_UPDATE_TRANSPILE_CACHE=true;
+fi
+
+# 保存环境变量
+cat > .env-jenkins << __EOF
+IS_UPDATE_TRANSPILE_CACHE=${IS_UPDATE_TRANSPILE_CACHE}
+TEMP_DIR=${TEMP_DIR}
+# C_WORK_DIR=${C_WORK_DIR}
+__EOF
+'''
+          }
+        //  }
+
+        }
+      }
+
+      stage('编译') {
+        parallel {
+//           stage('编译dll') {
+//             steps {
+//               sh '''export `cat ./.env-jenkins|grep -v "^#"`
+// # cd $C_WORK_DIR
+
+// echo "编译dll"
+// # 编译dll        
+// UMI_ENV=dev NODE_ENV=production SKIP_NO_CHANGE_MODULE=true BUILD_DIST_PATH=./dist NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hb-dll'''
+//             }
+//           }
+
+          stage('编译父模块') {
+            steps {
+            //  container('yarn') {
+              sh '''
+export `cat ./.env-jenkins|grep -v "^#"`
+
+if [ -f "$TEMP_DIR/dist_parent.tar.gz" ]; then
+  tar -zxf $TEMP_DIR/dist_parent.tar.gz || (rm -rf ./dist_parent)
+fi
+
+echo "编译 父模块"
+# 编译父模块
+UMI_ENV=dev SKIP_NO_CHANGE_MODULE=${SKIP_NO_CHANGE_MODULE:-true} BUILD_DIST_PATH=./dist_parent SKIP_BUILD_CMF=true NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-parent
+UMI_ENV=dev SKIP_NO_CHANGE_MODULE=${SKIP_NO_CHANGE_MODULE:-true} BUILD_DIST_PATH=./dist_parent NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hb-cmf
+
+tar -zcf $TEMP_DIR/dist_parent.tar.gz ./dist_parent
+
+# rm -rf ./dist
+# mv ./dist_parent ./dist
+'''
+            //  }
+            }
+          }
+
+          stage('编译子模块') {
+            steps {
+              sh '''
+export `cat ./.env-jenkins|grep -v "^#"`
+
+if [ -f "$TEMP_DIR/dist_packages.tar.gz" ]; then
+  tar -zxf $TEMP_DIR/dist_packages.tar.gz || (rm -rf ./dist_packages)
+fi
+
+echo "编译子模块"
+# 编译子模块
+WEBPACK_FS_CACHE=none UMI_ENV=dev SKIP_NO_CHANGE_MODULE=${IS_UPDATE_TRANSPILE_CACHE} BUILD_DIST_PATH=./dist_packages NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-micro --all-packages
+
+tar -zcf $TEMP_DIR/dist_packages.tar.gz ./dist_packages
+
+# rm -rf ./dist
+# mv ./dist_packages ./dist
+
+'''
+            }
+          }
+
+
+        }
+      }
+
+      stage('部署合并') {
+        steps {
+          sh '''#!/bin/bash
+
+export `cat ./.env-jenkins|grep -v "^#"`
+
+# 合并 dist 文件夹函数
+function _merge_packages() {
+  local dist_prefix="$1"
+  local dist_file_path="$2"
+
+  if [[ -z "$dist_prefix" || -z "$dist_file_path" ]]; then
+    echo "必须传入合并的 dist 文件路径!"
+    exit 1
+  fi
+
+  local module_name=`echo "$dist_file_path" | sed -r "s:^.*/${dist_prefix}_(.*)\\.tar\\.gz:\\1:g"`
+  echo "==: 合并: $module_name"
+
+  tar -zxf "$TEMP_DIR/${dist_prefix}_$module_name.tar.gz"
+  mkdir -p "./${dist_prefix}/"
+  cp -r -n -u "./${dist_prefix}_$module_name/"* "./${dist_prefix}/"
+  rm -rf "./${dist_prefix}_$module_name/"
+}
+
+# 合并子模块分布式编译结果
+function merge_packages() {
+  local dist_prefix="${1:-dist_packages}"
+  export -f _merge_packages
+
+  find "$TEMP_DIR" -maxdepth 1 -type f -name "${dist_prefix}_*.tar.gz" \
+    | xargs -n 1 -I {} bash -c "_merge_packages ${dist_prefix} {}"
+
+  if [ "$dist_prefix" != "dist" ]; then
+    mkdir -p dist
+    cp -r -n -u "./${dist_prefix}/"* ./dist/
+  fi
+
+  node .cicd/refreshMicroConfig.js
+}
+
+merge_packages dist
+
+ls -lha ./dist/packages
+
+node ./.cicd/refreshMicroConfig.js
+'''
+        }
+      }
+
+      stage('部署项目') {
+        steps {
+          sh '''
+export `cat ./.env-jenkins|grep -v "^#"`
+# cd $C_WORK_DIR
+
+tar -zcf dist.tar.gz ./dist
+
+# TODO: 部署 dist.zip
+
+'''
+        }
+      }
+
+    }
+    environment {
+      C_TEMP_DIR = "/cache/job-${env.JOB_NAME}-${env.GIT_BRANCH.replaceFirst("origin/", "")}"
+      // DOCKER_CREDENTIAL_ID = 'dockerhub-id'
+      // GITHUB_CREDENTIAL_ID = 'github-id'
+      // KUBECONFIG_CREDENTIAL_ID = 'demo-kubeconfig'
+      // REGISTRY = 'docker.io'
+      // DOCKERHUB_NAMESPACE = 'docker_username' // change me
+      // GITHUB_ACCOUNT = 'kubesphere' // change me
+      // APP_NAME = 'devops-java-sample'
+      // SONAR_CREDENTIAL_ID = 'sonar-token'
+    }
+  }

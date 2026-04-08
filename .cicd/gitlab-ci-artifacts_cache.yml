@@ -1,0 +1,120 @@
+
+stages:
+  - 安装依赖
+  - 构建-packages
+  - 合并发布
+
+安装依赖:
+  variables:
+    GIT_CLEAN_FLAGS: none
+    NEED_TRANSPILE: 'false'
+    NO_SAVE_TEMP_DIR: 'true'
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 安装依赖
+  script:
+  - export IS_INSTALL_STAGE=true
+  - export TEMP_DIR=`pwd`/.cache
+  - source ./.cicd/.hzero_devops.sh
+  - install_node_modules
+  only:
+    refs:
+    - master
+    - test-artifacts-cache
+    - /^.*__allinone.*$/
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .pnpm-store
+      - .yarn-cache-dir
+
+allinone-packages:
+  variables:
+    GIT_CLEAN_FLAGS: none
+    NEED_TRANSPILE: 'false'
+    NO_SAVE_TEMP_DIR: 'true'
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 构建-packages
+  timeout: 4h
+  parallel: 2
+  script:
+  - export TEMP_DIR=`pwd`/.cache
+  - source ./.cicd/.hzero_devops.sh
+  # - node --experimental-fetch ./.cicd/get-artifacts.js
+  - install_node_modules && build_packages
+  only:
+    refs:
+    - master
+    - test-artifacts-cache
+    - /^.*__allinone.*$/
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .pnpm-store
+      - .yarn-cache-dir
+  dependencies:
+    - 安装依赖
+  artifacts:
+    expire_in: 4 week # 4周后过期
+    paths:
+      - .cache
+      - dist_packages_${CI_NODE_INDEX:-1}
+
+allinone-parent:
+  variables:
+    GIT_CLEAN_FLAGS: none
+    NEED_TRANSPILE: 'false'
+    NO_SAVE_TEMP_DIR: 'true'
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 构建-packages
+  timeout: 4h
+  script:
+  - export TEMP_DIR=`pwd`/.cache
+  - source ./.cicd/.hzero_devops.sh
+  # - node --experimental-fetch ./.cicd/get-artifacts.js
+  - install_node_modules && build_parent
+  only:
+    refs:
+    - master
+    - test-artifacts-cache
+    - /^.*__allinone.*$/
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .pnpm-store
+      - .yarn-cache-dir
+  dependencies:
+    - 安装依赖
+  artifacts:
+    expire_in: 4 week # 4周后过期
+    paths:
+      - .cache
+      - dist_parent
+
+合并-allinone:
+  variables:
+    GIT_CLEAN_FLAGS: none
+    NEED_TRANSPILE: 'false'
+    NO_SAVE_TEMP_DIR: 'true'
+  image: registry.cn-shanghai.aliyuncs.com/c7n/cibase:0.11.4
+  stage: 合并发布
+  services:
+  - name: registry.cn-shanghai.aliyuncs.com/c7n/cibase:0.11.4
+    alias: kaniko
+  script:
+  - export TEMP_DIR=`pwd`/.cache
+  - source ./.cicd/.hzero_devops.sh
+  - merge_packages dist # 合并 dist
+  - c7n_devops
+  - docker_and_charts_build # 发版 # 如果报错可以用 docker_and_charts_build2 在 ./.cicd/.hzero_devops.sh 文件定义了函数实现
+  only:
+    refs:
+    - master
+    - test-artifacts-cache
+    - /^.*__allinone.*$/
+  dependencies:
+    - allinone-parent
+    - allinone-packages
+  artifacts:
+    expire_in: 4 week # 4周后过期
+    paths:
+      - dist

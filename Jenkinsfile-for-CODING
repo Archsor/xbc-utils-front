@@ -1,0 +1,136 @@
+pipeline {
+  agent any
+
+  tools {
+    nodejs "nodejs"
+  }
+  stages {
+//     stage('检出') {
+//       steps {
+//         // dir(env.C_WORK_DIR) {
+//         //   checkout([
+//         //     $class: 'GitSCM',
+//         //     branches: [[name: env.GIT_BUILD_REF]],
+//         //     userRemoteConfigs: [[
+//         //       url: env.GIT_REPO_URL,
+//         //       credentialsId: env.CREDENTIALS_ID
+//         //   ]]])
+//         // }
+//       }
+//     }
+
+      stage('安装依赖') {
+        steps {
+          withEnv(["C_WORK_DIR=${env.C_WORK_DIR}"]) {
+            sh '''
+
+cd $C_WORK_DIR
+
+export TEMP_DIR=./.cache
+
+LOCK_FILE=yarn.lock
+PKG_Management=yarn
+
+
+if [ ! -d "$TEMP_DIR" ] ;then
+mkdir -p $TEMP_DIR
+fi
+
+export REQUIRE_RE_NPM_INSTALL=false
+export YARN_LOCK_CHANGE_LOG=""
+if [ -f "$TEMP_DIR/.last_build_parent_git_head" ]; then
+export LAST_BUILD_PARENT_GIT_HEAD=`cat $TEMP_DIR/.last_build_parent_git_head` # 获取上一次 build 父项目时的 提交代码版本
+export CURRENT_GIT_HEAD=`git log -1 --pretty=format:"%H"` # 获取当前提交代码版本
+export YARN_LOCK_CHANGE_LOG=`git diff $LAST_BUILD_PARENT_GIT_HEAD $CURRENT_GIT_HEAD  --shortstat -- $LOCK_FILE` # 对比两次提交版本中的 $LOCK_FILE 是否变化
+if [[ -n "$YARN_LOCK_CHANGE_LOG" ]] ;then # 如果 $LOCK_FILE 发生变化, 需要更新缓存。
+echo -e "gitlab-ci -- $LOCK_FILE 发生变化, 需要清除之前编译时留下来的缓存。\\n\\t $YARN_LOCK_CHANGE_LOG"
+export REQUIRE_RE_NPM_INSTALL=true
+fi
+else
+export REQUIRE_RE_NPM_INSTALL=true
+fi
+if  [[ $REQUIRE_RE_NPM_INSTALL =~ "true" ]] ;then
+rm -rf node_modules
+$PKG_Management install
+echo `git log -1 --pretty=format:"%H"` > $TEMP_DIR/.last_build_parent_git_head  # 保存当前 build 父项目时的 提交代码版本
+fi
+
+IS_UPDATE_TRANSPILE_CACHE=`UMI_ENV=dev NODE_ENV=production SKIP_NO_CHANGE_MODULE=true node ./node_modules/umi/bin/umi.js hzero-transpile --common | grep "update transpile cache"` || echo
+
+[[ ! -z "$IS_UPDATE_TRANSPILE_CACHE" ]] && export IS_UPDATE_TRANSPILE_CACHE=false || export IS_UPDATE_TRANSPILE_CACHE=true
+
+# 保存环境变量
+cat > .env-jenkins << __EOF
+IS_UPDATE_TRANSPILE_CACHE=${IS_UPDATE_TRANSPILE_CACHE}
+TEMP_DIR=${TEMP_DIR}
+C_WORK_DIR=${C_WORK_DIR}
+__EOF
+'''
+          }
+
+        }
+      }
+
+      stage('编译') {
+        parallel {
+
+          stage('编译父模块') {
+            steps {
+              sh '''export `cat ./.env-jenkins|grep -v "^#"`
+
+echo "编译 父模块"
+# 编译父模块
+UMI_ENV=dev SKIP_NO_CHANGE_MODULE=true SKIP_BUILD_DEP=true SKIP_BUILD_CMF=true NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-parent
+UMI_ENV=dev SKIP_NO_CHANGE_MODULE=true NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hb-cmf
+'''
+            }
+          }
+
+          stage('编译子模块') {
+            steps {
+              sh '''
+export `cat ./.env-jenkins|grep -v "^#"`
+cd $C_WORK_DIR
+
+echo "编译子模块"
+# 编译子模块
+WEBPACK_FS_CACHE=none UMI_ENV=dev SKIP_NO_CHANGE_MODULE=${IS_UPDATE_TRANSPILE_CACHE} NODE_OPTIONS=\'--max_old_space_size=8196\' NODE_PROFILE=production node ./node_modules/umi/bin/umi.js hzero-build --only-build-micro --all-packages'''
+            }
+          }
+
+
+        }
+      }
+
+      stage('部署合并') {
+        steps {
+          sh '''
+
+export `cat ./.env-jenkins|grep -v "^#"`
+cd $C_WORK_DIR
+
+ls -lha ./dist/packages
+
+node ./.cicd/refreshMicroConfig.js
+'''
+        }
+      }
+
+      stage('部署项目') {
+        steps {
+          sh '''
+export `cat ./.env-jenkins|grep -v "^#"`
+cd $C_WORK_DIR
+
+tar -zcf $dist.tar.gz ./dist
+
+# TODO: 部署 dist.zip'''
+        }
+      }
+
+    }
+    environment {
+      // C_WORK_DIR = "/tmp/job-${env.JOB_NAME}-${env.GIT_BRANCH.replaceFirst("origin/", "")}"
+      C_WORK_DIR = "${WORKSPACE}"
+    }
+  }

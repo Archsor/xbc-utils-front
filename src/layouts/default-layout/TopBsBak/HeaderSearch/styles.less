@@ -1,0 +1,131 @@
+@searchColor: #a5adbb;
+@searchBGC: #fff;
+
+@searchHistoryColor: #dfe2e7;
+@searchHistoryBGC: #616f88;
+
+@searchHeight: 28px;
+
+.search-menu-select {
+  z-index: 2000;
+  :global(.c7n-pro-select-dropdown-menu-item) {
+    padding: 5px 12px;
+    border-radius: 2px;
+    line-height: 22px;
+  }
+}
+
+.search-menu {
+  position: relative;
+  display: flex;
+  padding-top: 10px;
+  padding-left: 10px;
+  padding-bottom: 0;
+
+  :global {
+    .c7n-pro-select-suffix {
+      visibility: hidden;
+    }
+  }
+
+  .icon {
+    // height: 12px;
+    // width: 12px;
+    // background-image: url('../../../../../assets/search.svg');
+    // background-size: 12px;
+    // background-repeat: no-repeat;
+    z-index: 1;
+  }
+
+  .input {
+    border-radius: 2px;
+    height: @searchHeight;
+    margin: 7px 20px;
+    width: 312px;
+    cursor: text;
+    font-size: 12px;
+    &.input {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    > label {
+      > :global(.c7n-pro-select) {
+        height: @searchHeight;
+        padding: 3px 8px 3px 24px;
+        line-height: 20px;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .history {
+    max-height: 80px;
+    max-width: 600px;
+    overflow: hidden;
+    margin: 7px 0;
+
+    &-title {
+      padding: 0 10px;
+      // line-height: 22px;
+      margin: 0;
+      color: @searchColor;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+
+      &-title {
+        // padding-top: 3px;
+        line-height: 28px;
+        word-break: keep-all;
+        // max-width: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+}
+.history-content {
+  //搜索历史
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 20px;
+  list-style: none;
+  justify-items: start;
+  margin: 0;
+  width: 460px;
+  overflow: hidden;
+  height: 28px;
+  flex: 1;
+  :global {
+    .hzero-history-item {
+      margin: 3px;
+      height: 22px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      box-sizing: border-box;
+      list-style: none;
+      display: inline-block;
+      padding: 0 0.08rem;
+      font-weight: inherit;
+      font-size: 0.12rem;
+      line-height: 0.2rem;
+      white-space: nowrap;
+      background-color: #29bece;
+      color: rgb(255, 255, 255);
+      border-radius: 2px;
+      opacity: 1;
+      transition: all 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+      .icon-close {
+        margin-left: 4px;
+        font-size: 12px;
+        margin-top: -2px;
+      }
+    }
+  }
+}
+.search-menu {
+  background-color: transparent;
+
+  .input {
+    color: #333;
+  }
+}

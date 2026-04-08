@@ -1,0 +1,11 @@
+@hzero-front-img-compatible-ie: defaultVars;
+// @import './compatibleVars.less';
+.import-compatibleVars() when(@hzero-front-img-compatible-ie = compatibleVars) {
+  @import './compatibleVars.less';
+}
+
+.import-defaultVars() when not(@hzero-front-img-compatible-ie = compatibleVars) {
+  @import './defaultVars.less';
+}
+.import-compatibleVars();
+.import-defaultVars();

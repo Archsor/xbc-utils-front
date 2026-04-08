@@ -1,0 +1,61 @@
+
+stages:
+- 安装依赖
+- 构建-packages
+- 发布
+
+
+安装依赖:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 安装依赖
+  allow_failure: false
+  script:
+  - export IS_INSTALL_STAGE=true
+  - source ./.cicd/.hzero_devops.sh
+  - set_build_cache
+  only:
+    refs:
+    - master
+    - /^.*__allinone.*$/
+
+allinone-packages:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 构建-packages
+  parallel: 2
+  script:
+  - export NEED_TRANSPILE=false
+  - source ./.cicd/.hzero_devops.sh
+  - set_build_cache && build_packages
+  only:
+    refs:
+    - master
+    - /^.*__allinone.*$/
+
+allinone-parent:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 构建-packages
+  script:
+  - export NEED_TRANSPILE=false
+  - source ./.cicd/.hzero_devops.sh
+  - set_build_cache && build_parent
+  only:
+    refs:
+    - master
+    - /^.*__allinone.*$/
+
+合并-allinone:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 发布
+  services:
+  - name: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+    alias: kaniko
+  script:
+  - export NEED_TRANSPILE=false
+  - source ./.cicd/.hzero_devops.sh
+  - merge_packages dist
+  - c7n_devops
+  - docker_and_charts_build
+  only:
+    refs:
+    - master
+    - /^.*__allinone.*$/

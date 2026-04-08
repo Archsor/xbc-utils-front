@@ -1,0 +1,138 @@
+.select-role-wrap {
+  margin: 0 !important;
+  &:global(.c7n-menu-submenu-popup) {
+    border-radius: 8px;
+  }
+  :global {
+    .c7n-menu-submenu-title {
+      .c7n-menu-submenu-arrow {
+        display: block;
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        width: 0.1rem;
+        margin-top: 2px;
+        transition: transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+
+        &::before {
+          content: '';
+          display: inline !important;
+          position: absolute;
+          width: 0.06rem;
+          height: 0.015rem;
+          vertical-align: baseline;
+          background: #fff;
+          background-image: linear-gradient(to right, #000, #000);
+          border-radius: 0.02rem;
+          transition: background 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
+            transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
+            top 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        &::after {
+          content: '';
+          display: inline !important;
+          position: absolute;
+          width: 0.06rem;
+          height: 0.015rem;
+          vertical-align: baseline;
+          background: #fff;
+          background-image: linear-gradient(to right, #000, #000);
+          border-radius: 0.02rem;
+          transition: background 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
+            transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
+            top 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+          transform: rotate(-45deg) translateY(0.02rem);
+        }
+      }
+
+      &::after {
+        display: none;
+        top: 50%;
+        transform: translateY(-50%);
+        content: '\E314';
+      }
+    }
+  }
+
+  > ul {
+    max-height: 100vh;
+    overflow-y: auto;
+    outline: none;
+    position: relative;
+    list-style-type: none;
+    padding: 0 !important;
+    margin: 0;
+    text-align: left;
+    background-color: #fff;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background-clip: padding-box;
+  }
+
+  .select-role {
+    cursor: pointer;
+    width: 100%;
+    color: #666;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    white-space: nowrap;
+    display: inline-flex;
+    justify-content: space-between;
+    &:not(.select-role-onlyCurrentRole)::after {
+      content: '\e776';
+      font-family: iconfont-c7n-font;
+      position: absolute;
+      right: 16px;
+    }
+    > span:nth-of-type(1) {
+      margin-right: 8px;
+    }
+    &-item {
+      height: 100%;
+      font-size: 12px;
+      color: #666;
+    }
+  }
+
+  &:hover {
+    background-color: #f0fffe;
+  }
+  // :global {
+  //   .c7n-menu:not(.c7n-menu-horizontal) {
+  //     .c7n-menu-item-active,
+  //     .c7n-menu-item-selected {
+  //       &,
+  //       &:hover {
+  //         background-color: #f0fffe;
+  //       }
+  //     }
+  //   }
+  // }
+}
+
+:global {
+  .default-role-select-dropdown {
+    // 可选择角色 最多展示 10个
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: 8px 8px 0 0;
+
+    > .c7n-menu-submenu {
+      > .c7n-menu-submenu-title.c7n-menu-submenu-title.c7n-menu-submenu-title.c7n-menu-submenu-title.c7n-menu-submenu-title.c7n-menu-submenu-title {
+        padding: 0 32px 0 16px !important;
+        > .c7n-menu-submenu-arrow {
+          &::after,
+          &::before {
+            display: none !important;
+          }
+        }
+      }
+    }
+    // .c7n-menu-submenu-arrow {
+    //   transform: rotate(180deg);
+    // }
+  }
+}

@@ -1,0 +1,28 @@
+.user-center {
+  width: calc(100% - 32px);
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 16px;
+  color: inherit !important;
+  transition: none;
+  &-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-all;
+    white-space: nowrap;
+  }
+}
+.logout {
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  :global {
+    .icon {
+      margin: 0 !important;
+    }
+  }
+}

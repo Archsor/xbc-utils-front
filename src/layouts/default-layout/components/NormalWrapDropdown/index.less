@@ -1,0 +1,59 @@
+.menu-wrapper {
+  padding: 0 !important;
+  // 所有的个人信息下拉的样式
+  :global {
+    .c7n-menu-root.c7n-menu-vertical.c7n-menu.c7n-menu {
+      padding: 0;
+      border: none;
+      // .c7n-menu-submenu-title:hover,
+      .c7n-menu-submenu-selected {
+        background-color: #f0fffe;
+        opacity: 1;
+      }
+    }
+    .c7n-menu-submenu.c7n-menu-submenu.c7n-menu-submenu.c7n-menu-submenu {
+      .c7n-menu-submenu-title.c7n-menu-submenu-title.c7n-menu-submenu-title {
+        line-height: 40px;
+        padding: 0 8px;
+        height: 40px;
+        margin: 0 auto;
+        font-size: 14px;
+        &:after {
+          line-height: 40px;
+        }
+      }
+    }
+    .c7n-menu-item.c7n-menu-item.c7n-menu-item.c7n-menu-item.c7n-menu-item.c7n-menu-item {
+      height: 40px;
+      padding: 5px 8px;
+      font-size: 14px;
+      line-height: 30px;
+      .icon {
+        margin: 0;
+      }
+      // &.c7n-menu-item-active {
+      //   // color: #666;
+      //   // background-color: #f0fffe;
+      // }
+      // &:hover {
+      //   background-color: #f0fffe;
+      // }
+    }
+  }
+}
+
+:global {
+  div.c7n-pro-popup-container:has(> div.hzero-layout-header-normalwrapdropdown) {
+    z-index: 1030;
+  }
+  .hzero-layout-header-normalwrapdropdown {
+    .default-tenant-select-container .default-tenant-select-title {
+      padding: 0 16px;
+    }
+  }
+}
+
+// .menu-item-wrapper {
+//   display: flex;
+//   align-items: center;
+// }

@@ -1,0 +1,25 @@
+
+stages:
+- 构建-package
+
+
+构建-package:
+  image: registry.choerodon.com.cn/hzero-fe-public/cibase:pnpm
+  stage: 构建-package
+  # services:
+  # - name: registry.cn-shanghai.aliyuncs.com/c7n/cibase:0.11.4
+  #   alias: kaniko
+  script:
+  - export IS_INSTALL_STAGE=true
+  - source ./.cicd/.hzero_devops.sh
+  - c7n_devops
+  - (set_build_cache && build_package $BUILD_PACKAGE_LIST) && export BUILD_IS_SUCCESS=true || export BUILD_IS_SUCCESS=false
+  - export WX_ROBOT_TOKEN=f9baa7d9-f3c1-437e-a98e-30c74a5c0877 # 这里填你的 企业微信机器人 token
+  - '[[ "$BUILD_IS_SUCCESS" = "false" ]] && (wx_robot_notice 构建失败 && exit 1)'
+  # - docker_and_charts_build
+  - docker_and_charts_build2
+  - '[[ "$BUILD_IS_SUCCESS" = "true" ]] && wx_robot_notice 构建成功'
+  only:
+    refs:
+    - master
+    - /^.*__package_.*$/

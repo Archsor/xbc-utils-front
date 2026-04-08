@@ -1,0 +1,656 @@
+@import '../../assets/styles/variables';
+@import '../../assets/styles/mixins';
+
+.default-layout-header-search(
+  @hzeroNormalLayoutPrefix: hzero-normal,
+  @hzeroNormalLayoutInGutter: @hzero-gutter-md,
+  @hzeroNormalLayoutNormalGutter: @hzero-gutter,
+  @hzeroNormalLayoutSearchColor: #a5adbb,
+  @hzeroNormalLayoutSearchBGC: #4b5b77,
+  @hzeroNormalLayoutSearchHistoryColor: #dfe2e7,
+  @hzeroNormalLayoutSearchHistoryBGC: #616f88,
+  // search and menu tabs
+  @hzeroNormalLayoutHeaderNavHeight: 36px
+) {
+  .@{hzeroNormalLayoutPrefix}-normal-search {
+    &-container {
+      width: 100%;
+      position: relative;
+
+      &-focus {
+        background-color: transparent;
+      }
+
+      &-collapsed {
+        display: none;
+      }
+    }
+
+    &-search {
+      margin: 7px 20px;
+      width: 200px;
+      height: @hzeroNormalLayoutHeaderNavHeight;
+
+      .c7n-select-selection.c7n-select-selection--single {
+        width: 100%;
+        height: 100%;
+
+        color: #fff;
+        background-color: @hzeroNormalLayoutSearchBGC;
+        border: 0;
+
+        .c7n-select-selection__rendered,
+        .c7n-select-label-wrapper {
+          width: 100%;
+          height: 100%;
+          padding-left: @hzeroNormalLayoutNormalGutter+ @hzeroNormalLayoutInGutter;
+
+          .c7n-select-search--inline {
+            height: 100%;
+          }
+
+          .c7n-select-selection__placeholder {
+            left: @hzeroNormalLayoutNormalGutter + @hzeroNormalLayoutInGutter;
+          }
+        }
+      }
+    }
+
+    &-icon {
+      position: absolute;
+      height: 12px;
+      width: 12px;
+      top: 20px;
+      left: 30px;
+      background-image: url('../../assets/search.svg');
+      background-size: 12px;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    &-history {
+      max-height: 80px;
+      overflow: hidden;
+
+      &-title {
+        padding: 0 @hzeroNormalLayoutNormalGutter;
+        margin: 2px;
+        color: @hzeroNormalLayoutSearchColor;
+        font-size: 12px;
+      }
+    }
+
+    &-btn-clear.c7n-btn {
+      border: 0;
+    }
+
+    &-history-content {
+      //搜索历史
+      display: flex;
+      flex-wrap: wrap;
+      padding: 0 @hzeroNormalLayoutNormalGutter;
+      list-style: none;
+      justify-items: start;
+      margin: 0;
+
+      > div {
+        // Tag
+        border: 0;
+        flex-shrink: 0;
+        line-height: 22px;
+        margin: 2px;
+        border-radius: 2px;
+        background-color: @hzeroNormalLayoutSearchHistoryBGC;
+        color: @hzeroNormalLayoutSearchHistoryColor;
+        font-size: 12px;
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+
+        > i.icon.icon-close {
+          position: absolute;
+          border-radius: 50%;
+          display: none;
+          top: 5px;
+          right: 3px;
+          background-color: #eee;
+          color: #333;
+        }
+
+        &:hover {
+          > i.icon.icon-close {
+            display: inline-block;
+          }
+        }
+      }
+    }
+  }
+}
+
+.default-layout(
+  @hzeroNormalLayoutPrefix: hzero-normal,
+  @hzeroNormalLayoutHeaderHeight: 48px,
+  @hzeroNormalLayoutNavWidth: 188px,
+  @hzeroNormalLayoutNavMaxWidth: 600px,
+  @hzeroNormalLayoutCollapsedWith: 80px,
+  @hzeroNormalLayoutBgc: @hzero-primary-color,
+  @hzeroNormalLayoutLightBGC: @hzero-bgc-color-lightest,
+  @hzeroNormalLayoutColor: #fff,
+  @hzeroNormalLayoutLightColor: #ccc,
+  @hzeroNormalLayoutActiveColor: @hzero-primary-color-2,
+  @hzeroNormalLayoutInGutter: @hzero-gutter-md,
+  @hzeroNormalLayoutNormalGutter: @hzero-gutter,
+  @hzeroNormalLayoutOutGutter: @hzero-gutter-xl,
+  @hzeroNormalLayoutSearchColor: #a5adbb,
+  @hzeroNormalLayoutSearchBGC: #4b5b77,
+  @hzeroNormalLayoutSearchHistoryColor: #dfe2e7,
+  @hzeroNormalLayoutSearchHistoryBGC: #616f88,
+  // header
+  @hzeroNormalLayoutLogoSize: 20px,
+  @hzeroNormalLayoutLogoLeft: 10px,
+  // search and menu tabs
+  @hzeroNormalLayoutHeaderNavHeight: 36px,
+  @hzeroNormalLayoutCollapsedTransition: width 0.2s linear,
+  @systemNoticeHeight: 40px,
+) {
+  @hzeroNormalLayoutContainer: ~'@{hzeroNormalLayoutPrefix}-container';
+  @hzeroNormalLayoutHeader: ~'@{hzeroNormalLayoutPrefix}-header';
+  @hzeroNormalLayoutHeaderContainer: ~'@{hzeroNormalLayoutHeader}-container';
+  @hzeroNormalLayoutHeaderLeft: ~'@{hzeroNormalLayoutHeader}-left';
+  @hzeroNormalLayoutHeaderRight: ~'@{hzeroNormalLayoutHeader}-right';
+  @hzeroNormalLayoutHeaderLogo: ~'@{hzeroNormalLayoutHeader}-logo';
+  @hzeroNormalLayoutHeaderLogoSign: ~'@{hzeroNormalLayoutHeader}-logo-sign';
+  @hzeroNormalLayoutHeaderTitle: ~'@{hzeroNormalLayoutHeader}-title';
+  @hzeroNormalLayoutHeaderSign: ~'@{hzeroNormalLayoutHeader}-sign';
+  @hzeroNormalLayoutHeaderSignTitle: ~'@{hzeroNormalLayoutHeader}-sign-title';
+  @hzeroNormalLayoutHeaderTrialImg: ~'@{hzeroNormalLayoutHeader}-trail-img-icon';
+  @hzeroNormalLayoutBody: ~'@{hzeroNormalLayoutPrefix}-body';
+  @hzeroNormalLayoutContent: ~'@{hzeroNormalLayoutPrefix}-content';
+  @hzeroNormalLayoutNav: ~'@{hzeroNormalLayoutPrefix}-nav';
+
+  .@{hzeroNormalLayoutContainer} {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    scrollbar-width: thin;
+    min-width: 820px;
+
+    .@{hzeroNormalLayoutHeader} {
+      height: calc(@hzeroNormalLayoutHeaderHeight);
+      background-color: darken(@hzeroNormalLayoutBgc, 5%);
+      font-size: 12px;
+    }
+
+    .@{hzeroNormalLayoutBody} {
+      height: ~'calc(100vh - @{hzeroNormalLayoutHeaderHeight})';
+      display: flex;
+
+      .@{hzeroNormalLayoutNav} {
+        width: @hzeroNormalLayoutNavWidth;
+        flex-shrink: 0;
+        transition: @hzeroNormalLayoutCollapsedTransition;
+        position: relative;
+
+        &-container {
+          height: 100%;
+          background-color: @hzeroNormalLayoutBgc;
+          display: flex;
+          flex-direction: column;
+        }
+
+        &-normal-search {
+          flex-shrink: 0;
+        }
+
+        &-menu {
+          flex-grow: 1;
+          overflow-y: auto;
+          height: 100%;
+        }
+      }
+
+      .@{hzeroNormalLayoutContent} {
+        flex-grow: 1;
+        flex-shrink: 0;
+        width: ~'calc(100vw - @{hzeroNormalLayoutNavWidth})';
+        height: 100%;
+        transition: @hzeroNormalLayoutCollapsedTransition;
+        position: relative;
+        min-width: 600px;
+
+        &-container {
+          width: 100%;
+          height: 100%;
+
+          > .c7n-tabs.c7n-tabs-top {
+            height: 100%;
+            width: 100%;
+            > .c7n-tabs-bar {
+              height: @hzeroNormalLayoutHeaderNavHeight;
+              margin: 0;
+
+              .c7n-tabs-nav-container {
+                height: @hzeroNormalLayoutHeaderNavHeight;
+                line-height: 1;
+                // 未激活的 tab 出现 下划线
+                > .c7n-tabs-nav-wrap {
+                  > .c7n-tabs-nav-scroll {
+                    > .c7n-tabs-nav {
+                      > .c7n-tabs-tab {
+                        border: none;
+                        height: @hzeroNormalLayoutHeaderNavHeight - 4px;
+                        background-color: darken(@hzeroNormalLayoutLightBGC, 5%);
+                        border-radius: 4px 4px 0 0;
+                        margin: 3px 2px 0 0;
+                        padding-left: @hzero-gutter-md;
+                        padding-right: @hzero-gutter-md;
+
+                        > div {
+                          display: flex;
+                          align-items: center;
+                          height: 18px;
+                          line-height: 0;
+                          > div,
+                          > span {
+                            display: flex;
+                            align-items: center;
+                          }
+                        }
+
+                        .icon-close {
+                          font-size: 12px;
+                          height: auto;
+                          // line-height: 0;
+                          // vertical-align: middle;
+                          // margin-top: 0;
+                        }
+                        &:nth-child(2) {
+                          border: 0 none;
+                          // margin: 3px 5px 0 3px;
+                          position: relative;
+                          // z-index: 10;
+                          background-color: @hzeroNormalLayoutBgc;
+                        }
+
+                        // &:nth-last-child(1) {
+                        //   margin-right: 3px;
+                        // }
+
+                        &.c7n-tabs-tab-active {
+                          color: @hzeroNormalLayoutActiveColor;
+                          background-color: @hzeroNormalLayoutLightBGC;
+
+                          &:nth-child(2) {
+                            background-color: lighten(@hzeroNormalLayoutBgc, 5%);
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            > .c7n-tabs-content {
+              height: ~'calc(100vh - @{hzeroNormalLayoutHeaderHeight} - @{hzeroNormalLayoutHeaderNavHeight})';
+
+              // > .c7n-tabs-tabpane.c7n-tabs-tabpane-active {
+              //   height: 100%;
+              // }
+
+              > .c7n-tabs-tabpane {
+                > .page-container {
+                  height: 100%;
+                  > .system-notice {
+                    width: 100%;
+                    height: @systemNoticeHeight;
+                    line-height: @systemNoticeHeight;
+                    background: #fff8e5;
+                    display: flex;
+                    align-items: center;
+                    > .system-notice-icon {
+                      margin: 0 12px;
+                      height: 20px;
+                      width: 20px;
+                    }
+                    > .system-notice-content {
+                      width: calc(100% - 48px);
+                      // display: flex;
+                      // flex-grow: 1;
+                      // animation: 10s system-notice-content linear infinite normal;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                      word-break: break-all;
+                      white-space: nowrap;
+                      // cursor: pointer;
+
+                      a {
+                        color: rgba(0, 0, 0, 0.85);
+                      }
+                    }
+                    > .system-notice-close {
+                      height: @systemNoticeHeight;
+                      line-height: @systemNoticeHeight;
+                      padding-right: 12px;
+                      font-size: 16px;
+                      cursor: pointer;
+                    }
+                  }
+                  > .page-content-wrap {
+                    // components/Page~Header 高度
+                    // height: ~'calc(100% - 48px)';
+
+                    > .page-content {
+                      // height: calc(~'100% - @{hzero-gutter-sm} - @{hzero-gutter}');
+                    }
+                  }
+                }
+              }
+            }
+            &.show-top-notice {
+              > .c7n-tabs-content {
+                height: ~'calc(100vh - @{hzeroNormalLayoutHeaderHeight} - @{hzeroNormalLayoutHeaderNavHeight} - @{systemNoticeHeight})';
+              }
+            }
+          }
+
+          // > .single-menu-tabs.c7n-tabs.c7n-tabs-top {
+          //   > .c7n-tabs-content.c7n-tabs-content {
+          //     height: ~'calc(100vh - @{hzeroNormalLayoutHeaderHeight})';
+          //   }
+          // }
+        }
+      }
+    }
+  }
+
+  .@{hzeroNormalLayoutHeaderContainer} {
+    display: flex;
+    height: calc(@hzeroNormalLayoutHeaderHeight);
+    justify-content: space-between;
+
+    .@{hzeroNormalLayoutHeaderLeft} {
+      // max-width: @hzeroNormalLayoutNavMaxWidth;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      .@{hzeroNormalLayoutHeaderLeft}-gengduo {
+        width: 34px;
+        height: 34px;
+        border-radius: 4px;
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 16px;
+        i {
+          font-size: 18px !important;
+        }
+        &:hover,
+        &-active {
+          background-color: #fff;
+          color: @hzero-primary-color;
+        }
+      }
+      .@{hzeroNormalLayoutPrefix}-header-collapsed-trigger {
+        margin-left: @hzeroNormalLayoutHeaderNavHeight / 4;
+        z-index: 1;
+        //top: -34px;
+        font-size: @hzeroNormalLayoutHeaderNavHeight / 2;
+        cursor: pointer;
+        position: absolute;
+        color: @hzeroNormalLayoutColor;
+        line-height: calc(@hzeroNormalLayoutHeaderHeight);
+      }
+
+      .@{hzeroNormalLayoutHeaderLogo} {
+        float: left;
+        margin-left: @hzeroNormalLayoutLogoLeft;
+        max-width: calc(100% - @hzeroNormalLayoutLogoLeft);
+        min-width: calc(@hzeroNormalLayoutNavWidth - @hzeroNormalLayoutLogoLeft);
+      }
+
+      .@{hzeroNormalLayoutHeaderLogoSign} {
+        margin-left: @hzeroNormalLayoutLogoLeft;
+      }
+
+      .@{hzeroNormalLayoutHeaderSign} {
+        // width: @hzeroNormalLayoutNavWidth;
+        font-size: 12px;
+        color: #fff;
+        background: #ff6680;
+        text-align: center;
+        width: 100%;
+
+        .@{hzeroNormalLayoutHeaderTrialImg} {
+          margin-right: 4px;
+        }
+      }
+    }
+
+    .@{hzeroNormalLayoutHeaderRight} {
+      display: flex;
+      align-items: center;
+      color: #fff;
+      padding-right: @hzeroNormalLayoutNormalGutter;
+
+      &-item {
+        &:not(:empty) {
+          margin-right: @hzeroNormalLayoutInGutter;
+        }
+
+        &-divider {
+          background-color: @hzero-bgc-color-dark;
+          height: 16px;
+          width: 1px;
+        }
+
+        &-select {
+          // 公共的下拉框样式
+          color: @hzeroNormalLayoutLightColor;
+          font-size: 14px;
+
+          .c7n-select-selection.c7n-select-selection--single {
+            height: calc(@hzeroNormalLayoutHeaderNavHeight + 4px);
+
+            .c7n-select-selection__rendered {
+              line-height: calc(@hzeroNormalLayoutHeaderNavHeight + 4px);
+            }
+          }
+
+          .c7n-select-arrow {
+            color: @hzeroNormalLayoutLightColor;
+          }
+        }
+
+        &-notice {
+          // 铃铛消息, 由于 铃铛悬浮 不参与计算, 所以 宽度给多点
+          margin-right: @hzeroNormalLayoutOutGutter / 2;
+
+          .c7n-badge {
+            .c7n-badge-count {
+              // margin-top: 2px !important; // 覆盖 style 样式
+              // margin-left: 6px !important;
+              height: 12px;
+              line-height: 12px;
+              font-size: 12px;
+            }
+          }
+        }
+
+        &-language {
+          .c7n-select-arrow {
+            color: @hzeroNormalLayoutLightColor;
+          }
+        }
+
+        &-data {
+          color: @hzeroNormalLayoutLightColor;
+          cursor: pointer;
+          margin-right: @hzeroNormalLayoutInGutter;
+          font-size: 14px;
+        }
+
+        &-avatar {
+          // 放出来的是头像
+          cursor: pointer;
+          height: @hzeroNormalLayoutHeaderHeight;
+          line-height: @hzeroNormalLayoutHeaderHeight;
+          white-space: nowrap;
+          &-img {
+            border-radius: 50%;
+            margin-right: @hzeroNormalLayoutInGutter;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #fff;
+          }
+
+          &-name {
+            color: @hzeroNormalLayoutLightColor;
+            font-size: 14px;
+
+            &-realName {
+              &::before {
+                font-size: 14px;
+                line-height: 7px;
+              }
+            }
+          }
+        }
+
+        &-last {
+          // 最后一个 不需要右间距
+          margin-right: 0;
+        }
+      }
+    }
+  }
+
+  .@{hzeroNormalLayoutHeaderLogoSign},
+  .@{hzeroNormalLayoutHeaderLogo} {
+    > a {
+      // Link
+      height: calc(@hzeroNormalLayoutHeaderHeight);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      text-decoration: none;
+
+      .@{hzeroNormalLayoutHeaderTitle} {
+        .text-over-flow();
+        margin: 0 0 0 6px;
+        color: @hzeroNormalLayoutColor;
+        font-size: 14px;
+      }
+    }
+
+    &-icon {
+      &-icon {
+        width: @hzeroNormalLayoutLogoSize;
+        height: @hzeroNormalLayoutLogoSize;
+        font-size: @hzeroNormalLayoutLogoSize;
+      }
+
+      &-img {
+        //width: @hzeroNormalLayoutLogoSize;
+        max-height: calc(@hzeroNormalLayoutHeaderHeight - 8px);
+      }
+    }
+  }
+
+  .@{hzeroNormalLayoutHeaderLogoSign} {
+    > a {
+      height: 30px;
+      // color: #040405;
+    }
+  }
+
+  // 组件样式
+  .default-layout-header-search(@hzeroNormalLayoutPrefix);
+  // 分离层级 最右侧 下拉框样式
+
+  .@{hzeroNormalLayoutHeaderRight}-item-avatar-dropdown {
+    color: #666;
+    min-width: 160px;
+    padding: 0;
+    // 下拉菜单的样式
+    &.@{hzeroNormalLayoutHeaderRight}-item-avatar-dropdown {
+      border: none;
+    }
+
+    > li {
+      font-size: 14px;
+    }
+
+    .c7n-menu-submenu {
+      .c7n-menu-submenu-title {
+        margin: 0 auto;
+      }
+    }
+
+    .c7n-dropdown-menu-item {
+      line-height: 28px;
+      padding: 6px 16px;
+
+      .c7n-avatar {
+        // 隐藏 头像
+        display: none;
+      }
+    }
+
+    .logout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ff4141;
+
+      > .logout-icon {
+        height: 12px;
+        width: 12px;
+        background-repeat: no-repeat;
+        background-image: url('../../assets/logout.svg');
+        margin: 0;
+      }
+    }
+  }
+
+  .@{hzeroNormalLayoutContainer}-collapsed {
+    .@{hzeroNormalLayoutHeaderContainer} {
+      .@{hzeroNormalLayoutHeaderLeft} {
+        width: @hzeroNormalLayoutCollapsedWith;
+
+        .@{hzeroNormalLayoutHeaderTrialImg} {
+          margin-right: 0;
+        }
+
+        .@{hzeroNormalLayoutHeaderSignTitle} {
+          display: none;
+        }
+
+        .@{hzeroNormalLayoutHeaderLogoSign},
+        .@{hzeroNormalLayoutHeaderLogo} {
+          margin-left: (@hzeroNormalLayoutCollapsedWith - @hzeroNormalLayoutLogoSize) / 2;
+          min-width: @hzeroNormalLayoutCollapsedWith -
+            ((@hzeroNormalLayoutCollapsedWith - @hzeroNormalLayoutLogoSize) / 2);
+        }
+      }
+    }
+
+    .@{hzeroNormalLayoutBody} {
+      .@{hzeroNormalLayoutNav} {
+        width: @hzeroNormalLayoutCollapsedWith;
+      }
+
+      .@{hzeroNormalLayoutContent} {
+        width: ~'calc(100vw - @{hzeroNormalLayoutCollapsedWith})';
+      }
+    }
+  }
+
+  // 重写选择语言下拉框
+  .header-container-language {
+    font-size: 14px;
+  }
+}
